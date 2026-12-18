@@ -1,3 +1,5 @@
+Join to report and get updates of atas patches https://discord.gg/cmB8nTAMaR
+
 # ATAS Patcher
 
 ## Quick Start
