@@ -165,14 +165,16 @@ PLATFORM_PATCH_SPECS = [
         bytes.fromhex("172a"),
     ),
     PatchSpec(
-        "ConnectorsManager.connection-license check",
+        "ConnectorsManager.EnsureMarketDataConnectorExistsAsync",
         "OFT.Platform.Core.Managers.Connections.ConnectorsManager",
         "EnsureMarketDataConnectorExistsAsync",
-        bytes.fromhex("172a"),
-        relative_rid=8,
-        require_obfuscated=True,
+        # This build changed the old relative helper from a bool-returning
+        # method into an AtasSimConnectorSettings helper.  Patch the stable
+        # Task<bool> entry point instead.  The call token is already present
+        # in the original method (Task.FromResult<bool>(true)).
+        bytes.fromhex("1728d208002b2a"),
         expected_parameter_count=1,
-        expected_return_element=0x02,
+        expected_return_element=0x15,
     ),
     PatchSpec(
         "ConnectorPayWallRestrictions.category-active-limit mapper",
@@ -201,6 +203,8 @@ PLATFORM_PATCH_SPECS = [
         "OFT.Platform.Core.Extensions.PayWallExtensions",
         "ShowLimit",
         bytes.fromhex("162a"),
+        expected_parameter_count=2,
+        expected_return_element=0x02,
     ),
     PatchSpec(
         "PayWallExtensions.ShowIfEnabledLimit",
@@ -474,10 +478,41 @@ def resolve_patches(
     for spec in specs:
         anchors = by_symbol.get((spec.owner, spec.method), [])
         if len(anchors) != 1:
-            raise PatchError(
-                f"{spec.name}: expected exactly one metadata anchor "
-                f"{spec.owner}::{spec.method}, found {len(anchors)}"
-            )
+            # Overloads are uncommon in the patch table, but newer builds can
+            # add one without changing the stable method name.  When the spec
+            # supplies a signature guard, use it to select the unique overload
+            # instead of failing before the normal validation below.
+            if len(anchors) > 1 and (
+                spec.expected_parameter_count is not None
+                or spec.expected_return_element is not None
+            ):
+                matching = []
+                for candidate in anchors:
+                    try:
+                        candidate_info = method_info(data, image, metadata, candidate, 16)
+                        parameter_count, return_element = _signature_summary(
+                            candidate_info.signature
+                        )
+                    except (MetadataError, PatchError, struct.error):
+                        continue
+                    if (
+                        spec.expected_parameter_count is not None
+                        and parameter_count != spec.expected_parameter_count
+                    ):
+                        continue
+                    if (
+                        spec.expected_return_element is not None
+                        and return_element != spec.expected_return_element
+                    ):
+                        continue
+                    matching.append(candidate)
+                anchors = matching
+
+            if len(anchors) != 1:
+                raise PatchError(
+                    f"{spec.name}: expected exactly one metadata anchor "
+                    f"{spec.owner}::{spec.method}, found {len(anchors)}"
+                )
 
         anchor = anchors[0]
         target_rid = anchor.rid + spec.relative_rid
