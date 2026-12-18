@@ -2,6 +2,7 @@
 *.[mM][dD]
 !README.[mM][dD]
 *.[bB][aA][tT]
+!ATAS-Patcher.bat
 
 __pycache__/
 *.py[cod]

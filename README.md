@@ -7,17 +7,45 @@ Join to report and get updates of atas patches https://discord.gg/cmB8nTAMaR
 You do not need to find method addresses or edit the DLLs manually. The script
 locates the required methods and creates patched copies for you.
 
-### What you need
+### Requirements
 
-- Python 3 installed (`py` or `python` must work in PowerShell).
-- The original `OFT.Platform.Core.dll` file.
-- The original `OFT.Core.dll` file.
-- All files placed in the same folder as `patch_atas.py`.
+- Windows with PowerShell available.
+- Python 3.10 or newer, with either `py` or `python` available in `PATH`.
+- ATAS X installed and fully closed before running the launcher.
+- Administrator access, so the installed DLLs can be backed up and replaced.
+- `ATAS-Patcher.bat`, `patch_atas.py`, and `dotnet_method_map.py` kept in the
+  same folder.
 
-Keep a backup of the original DLLs. The script normally writes new files and
-does not replace the originals.
+The automatic launcher reads the original DLLs from the ATAS X installation,
+so the DLLs do not need to be copied beside the launcher. For manual mode, the
+original `OFT.Platform.Core.dll` and `OFT.Core.dll` must be available as
+described below.
 
-### Create both patched DLLs
+### Automatic patching (recommended)
+
+Double-click `ATAS-Patcher.bat`, or run it from PowerShell:
+
+```powershell
+.\ATAS-Patcher.bat
+```
+
+The launcher uses `C:\Program Files\ATAS X` by default. If ATAS X is installed
+somewhere else, set `ATAS_TARGET_DIR` before running it:
+
+```powershell
+$env:ATAS_TARGET_DIR = 'D:\Apps\ATAS X'
+.\ATAS-Patcher.bat
+```
+
+It checks that ATAS X is closed, creates a timestamped backup, builds and
+validates both patched DLLs in a temporary folder, installs them, and restores
+the backups if a step fails.
+
+Keep the backup folder until you have confirmed that the patched build works.
+In manual mode, `patch_atas.py` writes new `.patched.dll` files and does not
+replace the originals.
+
+### Manual patching
 
 Open PowerShell in this folder and run:
 
@@ -110,6 +138,8 @@ try again, or inspect the reported method.
 
 - `patch_atas.py` — resolves targets, validates method bodies, and writes the
   patched DLL.
+- `ATAS-Patcher.bat` — checks the installation, creates backups, and installs
+  validated patched DLLs.
 - `dotnet_method_map.py` — read-only .NET metadata inspection helper used for
   diagnostics.
 - `OFT.Platform.Core.dll` — original platform assembly.
