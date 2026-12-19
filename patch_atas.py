@@ -165,32 +165,10 @@ PLATFORM_PATCH_SPECS = [
         bytes.fromhex("172a"),
     ),
     PatchSpec(
-        "ConnectorsManager.EnsureMarketDataConnectorExistsAsync",
-        "OFT.Platform.Core.Managers.Connections.ConnectorsManager",
-        "EnsureMarketDataConnectorExistsAsync",
-        # This build changed the old relative helper from a bool-returning
-        # method into an AtasSimConnectorSettings helper.  Patch the stable
-        # Task<bool> entry point instead.  The call token is already present
-        # in the original method (Task.FromResult<bool>(true)).
-        bytes.fromhex("1728d208002b2a"),
-        expected_parameter_count=1,
-        expected_return_element=0x15,
-    ),
-    PatchSpec(
         "ConnectorPayWallRestrictions.category-active-limit mapper",
         "OFT.Platform.Core.Services.ConnectorPayWallRestrictions",
         "GetLimitAddFromCategory",
         bytes.fromhex("162a"),
-    ),
-    PatchSpec(
-        "SelectConnectorTypeViewModel.server-feature predicate",
-        "OFT.Platform.ViewModels.Connections.SelectConnectorTypeViewModel",
-        "InitializeAsync",
-        bytes.fromhex("172a"),
-        relative_rid=2,
-        require_obfuscated=True,
-        expected_parameter_count=1,
-        expected_return_element=0x02,
     ),
     PatchSpec(
         "PlatformViewExtensions.ShowConnectorLimitedMessage",
@@ -257,6 +235,16 @@ PLATFORM_PATCH_SPECS = [
         "OFT.Platform.ViewModels.Watchlists.WatchlistViewModelBase",
         "get_MaximumInstrumentCount",
         bytes.fromhex("20ffffff7f2a"),
+    ),
+    PatchSpec(
+        "ConnectorSettingsManager automatic connection seeding",
+        "OFT.Platform.Managers.Connections.ConnectorSettingsManager",
+        "Initialize",
+        bytes.fromhex("2a"),
+        relative_rid=10,
+        require_obfuscated=True,
+        expected_parameter_count=2,
+        expected_return_element=0x01,
     ),
 ]
 

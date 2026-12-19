@@ -71,10 +71,10 @@ original names, and replace the corresponding challenge DLLs.
 
 ### How to recognize success
 
-For an original `OFT.Platform.Core.dll`, the expected summary is:
+For the current original `OFT.Platform.Core.dll`, the expected summary is:
 
 ```text
-Summary: 0 already patched, 30 to patch, 0 need attention.
+Summary: 0 already patched, 29 to patch, 0 need attention.
 ```
 
 For an original `OFT.Core.dll`, the expected summary is:
@@ -223,6 +223,12 @@ These changes remove client-side challenge restrictions. They cannot create
 market data that a connected source does not provide, synthesize missing
 server configuration, or override a disconnected connector.
 
+The patcher also leaves the connector-selection predicate unchanged. It does
+not enumerate every server description or turn on auto-connect for existing
+settings. It also disables ATAS's startup-only automatic connection seeding, so
+the patch grants access without recreating deleted connector settings. Explicit
+connection creation and connection flows remain available.
+
 ## ReadyToRun handling
 
 Both assemblies contain a ReadyToRun managed native header. If it remains
@@ -232,7 +238,7 @@ runtime uses the patched method bodies.
 
 The ReadyToRun header counts as one result in each summary. Consequently:
 
-- the platform assembly reports 30 total patch operations;
+- the current platform assembly reports 29 total patch operations;
 - the core assembly reports 4 total patch operations.
 
 ## Method-body rewriting
